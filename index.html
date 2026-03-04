@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRO-INVEST | 個人投資綜合管理系統 2026</title>
+  <style>
+    :root{
+      --bg-deep:#F7F8FA;
+      --bg-main:#FFFFFF;
+      --bg-cream:#FDFBF7;
+      --glass:rgba(0,0,0,.02);
+      --glass-border:rgba(0,0,0,.08);
+      --accent-primary:#2563EB;
+      --accent-secondary:#059669;
+      --text-main:#1F2937;
+      --text-dim:#6B7280;
+      --good:#059669;
+      --bad:#DC2626;
+      --warn:#D97706;
+      --radius-lg:16px;
+      --radius-md:10px;
+    }
+    *{ box-sizing:border-box; transition: background .2s ease, transform .2s ease; }
+    body{
+      margin:0;
+      color:var(--text-main);
+      font-family:"Inter","Noto Sans TC",system-ui,sans-serif;
+      background-color:var(--bg-deep);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(37,99,235,.05) 0, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(253,251,247,1) 0, transparent 50%);
+      min-height:100vh;
+      padding:20px;
+      line-height:1.6;
+    }
+    .container{ max-width:1400px; margin:0 auto; }
+
+    header{
+      background:var(--bg-main);
+      border:1px solid var(--glass-border);
+      border-radius:var(--radius-lg);
+      padding:24px;
+      margin-bottom:20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      box-shadow:0 4px 15px rgba(0,0,0,.05);
+      flex-wrap:wrap;
+    }
+    .header-info h1{
+      margin:0;
+      font-size:22px;
+      color:var(--accent-primary);
+      font-weight:800;
+      letter-spacing:.5px;
+    }
+    .header-info p{ margin:5px 0 0; color:var(--text-dim); font-size:13px; }
+
+    .status-pill{
+      background:var(--bg-cream);
+      border:1px solid var(--glass-border);
+      padding:6px 14px;
+      border-radius:20px;
+      font-size:12px;
+      color:var(--text-dim);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .status-dot{
+      width:8px; height:8px;
+      background:var(--accent-secondary);
+      border-radius:50%;
+      box-shadow:0 0 5px var(--accent-secondary);
+    }
+
+    .nav-tabs{
+      display:flex;
+      gap:10px;
+      margin-bottom:20px;
+      overflow-x:auto;
+    }
+    .nav-tab{
+      padding:10px 20px;
+      background:var(--bg-main);
+      border:1px solid var(--glass-border);
+      border-radius:var(--radius-md);
+      cursor:pointer;
+      font-size:14px;
+      font-weight:600;
+      color:var(--text-dim);
+      white-space:nowrap;
+    }
+    .nav-tab:hover{ background:#F3F4F6; color:var(--text-main); }
+    .nav-tab.active{
+      background:var(--accent-primary);
+      color:#fff;
+      border-color:var(--accent-primary);
+      box-shadow:0 4px 12px rgba(37,99,235,.2);
+    }
+
+    .kpi-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      gap:16px;
+      margin-bottom:24px;
+    }
+    .kpi-card{
+      background:var(--bg-main);
+      border:1px solid var(--glass-border);
+      border-radius:var(--radius-lg);
+      padding:20px;
+      box-shadow:0 2px 8px rgba(0,0,0,.03);
+    }
+    .kpi-card h3{
+      margin:0;
+      font-size:12px;
+      text-transform:uppercase;
+      color:var(--text-dim);
+      letter-spacing:.5px;
+    }
+    .kpi-card .value{
+      margin:10px 0;
+      font-size:24px;
+      font-weight:800;
+      color:var(--text-main);
+      font-family:"Inter",sans-serif;
+    }
+    .kpi-card .desc{ font-size:11px; color:var(--text-dim); }
+
+    .main-panel{
+      background:var(--bg-main);
+      border:1px solid var(--glass-border);
+      border-radius:var(--radius-lg);
+      padding:24px;
+      margin-bottom:24px;
+      box-shadow:0 4px 20px rgba(0,0,0,.04);
+    }
+    .panel-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+    .panel-header h2{ margin:0; font-size:17px; color:var(--text-main); }
+
+    .control-group{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+
+    input, select, button{
+      background:#F9FAFB;
+      border:1px solid var(--glass-border);
+      color:var(--text-main);
+      padding:8px 14px;
+      border-radius:8px;
+      outline:none;
+      font-size:14px;
+    }
+    input:focus, select:focus{
+      border-color:var(--accent-primary);
+      background:#fff;
+    }
+    button{
+      background:var(--accent-primary);
+      border:none;
+      color:#fff;
+      font-weight:600;
+      cursor:pointer;
+    }
+    button:hover{ filter:brightness(1.06); }
+    button.ghost{ background:#F3F4F6; color:var(--text-dim); border:none; }
+    button.danger{ background:var(--bad); }
+    button.ok{ background:var(--accent-secondary); }
+
+    .table-container{ width:100%; overflow-x:auto; }
+    table{ width:100%; border-collapse:collapse; margin-top:10px; }
+    th{
+      background:#F9FAFB;
+      padding:12px 8px;
+      font-size:12px;
+      color:var(--text-dim);
+      text-align:center;
+      border-bottom:2px solid var(--glass-border);
+      white-space:nowrap;
+    }
+    td{
+      padding:14px 8px;
+      text-align:center;
+      font-size:14px;
+      border-bottom:1px solid #F3F4F6;
+      vertical-align:middle;
+    }
+    tr:hover td{ background:#F9FAFB; }
+
+    #page2 td{ font-size:15px; }
+    #page2 td .mono{ font-size:15px; }
+    #page2 td small{ font-size:12.5px; }
+    #page2 td.advice-cell small{ font-size:13.5px; font-weight:700; color:#111827; }
+
+    .text-left{ text-align:left; }
+    .good{ color:var(--good); font-weight:800; }
+    .bad{ color:var(--bad); font-weight:800; }
+    .warn{ color:var(--warn); font-weight:800; }
+    .mono{ font-family:"Inter", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .chip{
+      background:#EFF6FF;
+      border:1px solid #DBEAFE;
+      padding:4px 10px;
+      border-radius:6px;
+      font-size:12px;
+      color:var(--accent-primary);
+      font-weight:800;
+    }
+    .subtabs{ display:flex; gap:10px; flex-wrap:wrap; }
+    .subtab{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--glass-border);
+      background:var(--bg-main);
+      cursor:pointer;
+      font-size:13px;
+      color:var(--text-dim);
+      font-weight:800;
+    }
+    .subtab.active{ background:#111827; color:#fff; border-color:#111827; }
+    .content-page{ display:none; }
+    .content-page.active{ display:block; }
+    .industry-wrap{ display:flex; gap:8px; flex-wrap:wrap; }
+
+    .hint{
+      font-size:12px;
+      color:var(--text-dim);
+      margin:6px 0 0;
+    }
+    .toast{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      background:rgba(17,24,39,.92);
+      color:#fff;
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:13px;
+      opacity:0;
+      transform:translateY(8px);
+      pointer-events:none;
+      transition:opacity .18s ease, transform .18s ease;
+      max-width:min(420px, calc(100vw - 36px));
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    .toast.show{ opacity:1; transform:translateY(0); }
+
+    .link-row{ display:flex; flex-wrap:wrap; gap:8px; }
+    .link-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--glass-border);
+      background:#fff;
+      color:#111827;
+      font-size:12px;
+      font-weight:800;
+      text-decoration:none;
+    }
+    .link-chip:hover{ background:#F3F4F6; }
+
+    .split{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .split{ grid-template-columns:1fr; }
+    }
+    .mini-card{
+      background:var(--bg-cream);
+      border:1px solid var(--glass-border);
+      border-radius:14px;
+      padding:14px;
+    }
+    .mini-card h3{ margin:0 0 8px; font-size:13px; color:#111827; }
+    .tag{
+      display:inline-flex;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid #E5E7EB;
+      background:#fff;
+      font-size:12px;
+      font-weight:800;
+      color:#111827;
+      gap:6px;
+      align-items:center;
+    }
+
+    footer{
+      text-align:center;
+      padding:40px 0;
+      color:var(--text-dim);
+      font-size:12px;
+    }
+
+    .inline-details{
+      background:var(--bg-cream);
+      border:1px solid var(--glass-border);
+      border-radius:14px;
+      padding:14px;
+      margin:8px 0 12px;
+    }
+    .inline-details .panel-header{ margin-bottom:10px; }
+    .inline-details table th{ font-size:12px; }
+    .inline-details table td{ font-size:13.5px; }
+    .mini-ghost{
+      background:#F3F4F6;
+      color:var(--text-dim);
+      border:none;
+      font-weight:800;
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .mini-ghost:hover{ filter:brightness(0.98); }
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <header>
+    <div class="header-info">
+      <h1>📉 個人投資綜合管理系統｜2026</h1>
+      <p>自動計算：總成本 / 總股利 / 保本價(扣息) / 含息損益 / ROI</p>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot"></span>
+      Local Compute · 米白極簡版 · Docx 驅動
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <div class="nav-tab active" data-tab="page1">資產概覽</div>
+    <div class="nav-tab" data-tab="page2">持股明細與評價</div>
+    <div class="nav-tab" data-tab="page3">損益分析與建議</div>
+    <div class="nav-tab" data-tab="page4">全球行情</div>
+    <div class="nav-tab" data-tab="page5">產業研究 / 投資計畫</div>
+  </nav>
+
+  <section id="page1" class="content-page active">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <h3>投資總成本</h3>
+        <div class="value mono" id="kpi_cost">--</div>
+        <div class="desc">Σ(買進成本含手續費) - 減資返還（避免被重算成成本）</div>
+      </div>
+      <div class="kpi-card">
+        <h3>庫存總市值</h3>
+        <div class="value mono" id="kpi_assets">--</div>
+        <div class="desc">Σ(現價 × 目前股數)（第三頁可一鍵更新現價）</div>
+      </div>
+      <div class="kpi-card">
+        <h3>累計總股息</h3>
+        <div class="value mono good" id="kpi_div">--</div>
+        <div class="desc">Σ(已入帳股息總額)</div>
+      </div>
+      <div class="kpi-card">
+        <h3>總報酬率</h3>
+        <div class="value mono" id="kpi_roi">--</div>
+        <div class="desc">含息：(市值-總成本+股息)/總成本</div>
+      </div>
+    </div>
+
+    <div class="main-panel">
+      <div class="panel-header">
+        <h2>投資產業比例</h2>
+        <div class="control-group">
+          <button id="btnRebuild" class="ghost">一鍵重整（依 docx + 本機設定）</button>
+          <button id="btnResetAll" class="danger">清空本機設定</button>
+        </div>
+      </div>
+      <div class="industry-wrap" id="industryChips"></div>
+      <div class="hint">提示：第二頁可調整「產業分類」、第三頁可更新現價；此頁 KPI 與比例會自動跟著變。</div>
+    </div>
+  </section>
+
+  <section id="page2" class="content-page">
+    <div class="main-panel">
+      <div class="panel-header">
+        <h2>📌 持股總表（docx 匯入）</h2>
+        <div class="control-group">
+          <label class="mono" style="font-size:12px;color:var(--text-dim)">股數覆寫：</label>
+          <select id="shareOverrideCode"></select>
+          <input id="shareOverrideVal" type="number" step="1" placeholder="輸入目前股數" style="width:140px"/>
+          <button id="btnSetShareOverride" class="ok">套用</button>
+          <button id="btnClearShareOverride" class="ghost">取消覆寫</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="holdingsTable">
+          <thead>
+            <tr>
+              <th class="text-left">股號 / 公司</th>
+              <th>產業</th>
+              <th>目前股數</th>
+              <th>買入股數</th>
+              <th>配股/增股</th>
+              <th>投資成本</th>
+              <th>平均成本</th>
+              <th>總股息</th>
+              <th>保本價(扣息)</th>
+              <th>評級</th>
+              <th class="text-left">操作建議</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="hint">明細來自 docx；若「已賣出/部分出清」未寫在 docx，請用「股數覆寫」校正成真實值。</div>
+    </div>
+  </section>
+
+  <section id="page3" class="content-page">
+    <div class="main-panel">
+      <div class="panel-header">
+        <h2>📈 損益分析</h2>
+        <div class="control-group">
+          <button id="btnUpdateTWPrices" class="ok">一鍵更新即時現價（台股/ETF）</button>
+          <button id="btnCopyFromP3">更新至概覽</button>
+          <button id="btnResetPrices" class="ghost">重置現價</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="plTable">
+          <thead>
+            <tr>
+              <th>股號</th>
+              <th class="text-left">公司</th>
+              <th>即時現價</th>
+              <th>目前股數</th>
+              <th>保本價</th>
+              <th>預估損益</th>
+              <th>報酬率</th>
+              <th class="text-left">分段賣出建議</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="hint">按下「一鍵更新即時現價」會抓取台股/ETF 最新成交價；若遇到瀏覽器阻擋（CORS），系統會自動切換代理通道。</div>
+    </div>
+  </section>
+
+  <section id="page4" class="content-page">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <h3>黃金 XAUUSD (oz)</h3>
+        <div class="value mono" id="m_gold">--</div>
+      </div>
+      <div class="kpi-card">
+        <h3>白金 XPTUSD (oz)</h3>
+        <div class="value mono" id="m_platinum">--</div>
+      </div>
+      <div class="kpi-card">
+        <h3>比特幣 BTCUSD</h3>
+        <div class="value mono" id="m_btc">--</div>
+      </div>
+      <div class="kpi-card">
+        <h3>美金/台幣 USD/TWD</h3>
+        <div class="value mono" id="m_usdtwd">--</div>
+      </div>
+      <div class="kpi-card">
+        <h3>標普 500</h3>
+        <div class="value mono" id="m_spx">--</div>
+      </div>
+      <div class="kpi-card">
+        <h3>那斯達克 100</h3>
+        <div class="value mono" id="m_nasdaq">--</div>
+      </div>
+      <div class="kpi-card">
+        <h3>台股加權指數</h3>
+        <div class="value mono" id="m_twse">--</div>
+      </div>
+    </div>
+
+    <div class="main-panel">
+      <div class="panel-header">
+        <h2>🌍 全球行情</h2>
+        <div class="control-group">
+          <button id="btnUpdateMarkets" class="ok">一鍵更新全球行情</button>
+          <button id="btnMarketDemo" class="ghost">載入示範數字</button>
+        </div>
+      </div>
+
+      <div class="mini-card" style="margin-bottom:12px">
+        <h3>資料來源（點一下就開新視窗）</h3>
+        <div class="link-row">
+          <a class="link-chip" href="https://www.wantgoo.com/global/gold" target="_blank" rel="noopener">🟡 黃金</a>
+          <a class="link-chip" href="https://www.wantgoo.com/global/pln2" target="_blank" rel="noopener">⚪ 白金</a>
+          <a class="link-chip" href="https://www.wantgoo.com/global/btc" target="_blank" rel="noopener">🟠 比特幣</a>
+          <a class="link-chip" href="https://www.google.com/finance/quote/USD-TWD" target="_blank" rel="noopener">🔎 Google USD/TWD</a>
+          <a class="link-chip" href="https://www.wantgoo.com/stock" target="_blank" rel="noopener">📊 台股大盤</a>
+        </div>
+        <div class="hint">提醒：已全面升級為 Binance / Yahoo API，抓取穩定度大幅提升。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="page5" class="content-page">
+    <div class="main-panel">
+      <div class="panel-header">
+        <h2>🧠 產業研究 / 投資計畫（可自行新增、追蹤進出場）</h2>
+        <div class="control-group">
+          <button id="btnPlanImportHoldings" class="ghost">把「現有持股」匯入計畫池</button>
+          <button id="btnPlanClear" class="danger">清空計畫池</button>
+        </div>
+      </div>
+
+      <div class="split">
+        <div>
+          <div class="mini-card">
+            <h3>快速搜尋（用產業 / 股號 / 公司名）</h3>
+            <div class="control-group" style="margin-bottom:10px">
+              <input id="planSearch" placeholder="輸入：ETF / 半導體 / 2330 / 台積電 ..." style="min-width:260px;flex:1"/>
+              <select id="planFilterStatus" style="width:160px">
+                <option value="all">全部狀態</option>
+                <option value="watch">觀察中</option>
+                <option value="hold">持有中</option>
+                <option value="exit">已退場</option>
+              </select>
+              <button id="btnPlanSearch" class="ok">搜尋</button>
+              <button id="btnPlanReset" class="ghost">重置</button>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+        
+          <div class="mini-card">
+            <h3>持股快篩（依第二頁評級 / 產業一鍵整體看）</h3>
+            <div class="control-group" style="margin-bottom:10px">
+              <select id="hqIndustry" style="min-width:160px">
+                <option value="all">全部產業</option>
+                <option value="ETF">ETF</option>
+                <option value="半導體">半導體</option>
+                <option value="金融">金融</option>
+                <option value="電子">電子</option>
+                <option value="傳產">傳產</option>
+                <option value="航運">航運</option>
+                <option value="建材">建材</option>
+                <option value="食品">食品</option>
+                <option value="未分類">未分類</option>
+              </select>
+              <select id="hqGrade" style="min-width:150px">
+                <option value="all">全部評級</option>
+                <option value="優">優</option>
+                <option value="良">良</option>
+                <option value="中">中</option>
+                <option value="留意">留意</option>
+                <option value="—">—</option>
+              </select>
+              <input id="hqQ" placeholder="股號/公司關鍵字" style="min-width:220px;flex:1"/>
+              <button id="btnHQ" class="ok">套用</button>
+              <button id="btnHQReset" class="ghost">清除</button>
+            </div>
+          </div>
+
+          <div class="table-container" style="margin-top:8px;margin-bottom:12px">
+            <table id="holdingsQuickTable">
+              <thead>
+                <tr>
+                  <th class="text-left">股號 / 公司</th>
+                  <th>產業</th>
+                  <th>評級</th>
+                  <th>目前股數</th>
+                  <th>投資成本</th>
+                  <th>總股息</th>
+                  <th>保本價</th>
+                  <th class="text-left">操作建議</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="table-container">
+            <table id="planTable">
+              <thead>
+                <tr>
+                  <th class="text-left">股號 / 公司</th>
+                  <th>產業</th>
+                  <th>狀態</th>
+                  <th>何時進場</th>
+                  <th>何時退場</th>
+                  <th class="text-left">備註</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="mini-card">
+            <h3>新增 / 更新投資計畫</h3>
+            <div class="control-group" style="margin-bottom:10px">
+              <input id="planCode" class="mono" placeholder="股號 (例：2330)" style="width:160px"/>
+              <input id="planName" placeholder="公司名 (可空白)" style="flex:1;min-width:180px"/>
+            </div>
+            <div class="control-group" style="margin-bottom:10px">
+              <select id="planIndustry" style="flex:1;min-width:180px">
+                <option>ETF</option>
+                <option>半導體</option>
+                <option>金融</option>
+                <option>電子</option>
+                <option>傳產</option>
+                <option>航運</option>
+                <option>建材</option>
+                <option>食品</option>
+                <option selected>未分類</option>
+              </select>
+              <select id="planStatus" style="width:160px">
+                <option value="watch">觀察中</option>
+                <option value="hold">持有中</option>
+                <option value="exit">已退場</option>
+              </select>
+            </div>
+            <div class="control-group" style="margin-bottom:10px">
+              <input id="planEntry" type="date" style="width:190px"/>
+              <input id="planExit" type="date" style="width:190px"/>
+            </div>
+            <div class="control-group" style="margin-bottom:10px">
+              <input id="planNote" placeholder="備註：加碼條件 / 領息期待 / 風險點..." style="flex:1;min-width:280px"/>
+            </div>
+            <div class="control-group">
+              <button id="btnPlanSave" class="ok">儲存到計畫池</button>
+              <button id="btnPlanFillFromHoldings" class="ghost">從持股帶入（依股號）</button>
+            </div>
+
+            <div style="height:12px"></div>
+
+            <div class="mini-card">
+              <h3>小提示（未來感版本）</h3>
+              <div style="display:flex;gap:8px; flex-wrap:wrap">
+                <span class="tag">🛰️ 規則：先活著，再賺錢</span>
+                <span class="tag">🧊 風險：跌不死才有未來</span>
+                <span class="tag">🧠 記錄：每一次加碼都要有理由</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <div class="hint">資料會存在本機（LocalStorage）。你在未來加碼 / 領股利 / 退場，都可以在這頁補上時間點。</div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 個人投資綜合管理系統 · 致力於提供最舒適的投資數據體驗
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DOC_DB = JSON.parse(`{"0050":{"code":"0050","name":"元大台灣50","buys":[{"year":"2022","date":"4月11日","price":"133.9","shares":"10","fee":"1","amount":"1340"},{"year":"2022","date":"4月12日","price":"132.3","shares":"10","fee":"1","amount":"1324"},{"year":"2022","date":"5月26日","price":"123.5","shares":"20","fee":"3","amount":"2473"},{"year":"2022","date":"8月17日","price":"122.1","shares":"20","fee":"3","amount":"2445"},{"year":"2022","date":"8月18日","price":"121.1","shares":"10","fee":"1","amount":"1212"},{"year":"2022","date":"8月23日","price":"118.85","shares":"10","fee":"1","amount":"1189.5"},{"year":"2022","date":"10月11日","price":"102.5","shares":"20","fee":"2","amount":"2052"},{"year":"2022","date":"10月19日","price":"100.55","shares":"20","fee":"2","amount":"2013"},{"year":"2025","date":"6月18日","price":"0","shares":"480","fee":"47.16 * 480 = 22637","amount":"47.16 * 480 = 22637"}],"divs":[{"year":"2022","date":"8月19日","div":"62","amount":"62"},{"year":"2023","date":"3月7日","div":"302","amount":"302"},{"year":"2023","date":"8月11日","div":"218","amount":"218"},{"year":"2024","date":"2月21日","div":"351","amount":"351"},{"year":"2024","date":"8月9日","div":"110","amount":"110"},{"year":"2025","date":"2月20日","div":"314","amount":"314"},{"year":"2025","date":"8月8日","div":"163","amount":"163"},{"year":"","date":"","div":"","amount":"0"}],"notes":["進行 分割  6月17日 每股淨值 47.16 (一拆四)"]},"0056":{"code":"0056","name":"元大高股息","buys":[{"year":"2022","date":"4月20日","price":"32.85","shares":"37","fee":"1","amount":"1216.45"},{"year":"2022","date":"5月11日","price":"31.24","shares":"40","fee":"1","amount":"1250.6"},{"year":"2022","date":"5月26日","price":"30.88","shares":"30","fee":"1","amount":"927.4"},{"year":"2025","date":"11月7日","price":"36.55","shares":"100","fee":"4","amount":"3659"},{"year":"","date":"","price":"","shares":"","fee":"","amount":"0"},{"year":"","date":"","price":"","shares":"","fee":"","amount":"0"},{"year":"","date":"","price":"","shares":"","fee":"","amount":"0"},{"year":"","date":"","price":"","shares":"","fee":"","amount":"0"}],"divs":[{"year":"2022","date":"11月22日","div":"214","amount":"214"},{"year":"2023","date":"8月11日","div":"97","amount":"97"},{"year":"2023","date":"11月14日","div":"118","amount":"118"},{"year":"2024","date":"2月21日","div":"65","amount":"65"},{"year":"2024","date":"5月15日","div":"74","amount":"74"},{"year":"2024","date":"8月9日","div":"105","amount":"105"},{"year":"2024","date":"11月12日","div":"105","amount":"105"},{"year":"2025","date":"2月20日","div":"105","amount":"105"},{"year":"2025","date":"5月14日","div":"104","amount":"104"},{"year":"2025","date":"8月8日","div":"82","amount":"82"},{"year":"2025","date":"11月14日","div":"83","amount":"83"}],"notes":[]},"00878":{"code":"00878","name":"國泰永續高股息","buys":[{"year":"2022","date":"4月13日","price":"19.24","shares":"72","fee":"1","amount":"1386.28"},{"year":"2022","date":"4月14日","price":"19.19","shares":"73","fee":"1","amount":"1401.87"},{"year":"2022","date":"5月11日","price":"18.21","shares":"55","fee":"1","amount":"1002.55"}],"divs":[{"year":"2022","date":"6月21日","div":"54","amount":"54"},{"year":"2022","date":"9月19日","div":"46","amount":"46"},{"year":"2022","date":"12月19日","div":"46","amount":"46"},{"year":"2023","date":"3月22日","div":"44","amount":"44"},{"year":"2023","date":"6月12日","div":"44","amount":"44"},{"year":"2023","date":"9月11日","div":"60","amount":"60"},{"year":"2023","date":"12月12日","div":"60","amount":"60"},{"year":"2024","date":"3月25日","div":"70","amount":"60"},{"year":"2024","date":"6月13日","div":"92","amount":"92"},{"year":"2024","date":"9月11日","div":"100","amount":"100"},{"year":"2024","date":"12月12日","div":"100","amount":"100"},{"year":"2025","date":"3月18日","div":"90","amount":"90"},{"year":"2025","date":"6月13日","div":"84","amount":"84"},{"year":"2025","date":"9月11日","div":"70","amount":"70"},{"year":"2025","date":"12月12日","div":"70","amount":"70"}],"notes":[]},"00896":{"code":"00896","name":"中信綠能及電動車","buys":[{"year":"2022","date":"5月12日","price":"13.43","shares":"100","fee":"1","amount":"1344"}],"divs":[{"year":"2022","date":"10月20日","div":"14","amount":"14"},{"year":"2023","date":"1月19日","div":"5","amount":"5"},{"year":"2023","date":"4月14日","div":"5","amount":"5"},{"year":"2023","date":"7月14日","div":"5","amount":"5"},{"year":"2023","date":"10月17日","div":"23","amount":"23"},{"year":"2024","date":"1月12日","div":"21","amount":"21"},{"year":"2024","date":"4月15日","div":"24","amount":"24"},{"year":"2024","date":"7月15日","div":"35","amount":"35"},{"year":"2024","date":"10月15日","div":"17","amount":"17"},{"year":"2025","date":"1月13日","div":"35","amount":"35"},{"year":"2025","date":"4月15日","div":"35","amount":"35"},{"year":"2025","date":"7月11日","div":"30","amount":"30"},{"year":"2025","date":"10月15日","div":"30","amount":"30"},{"year":"2026","date":"1月13日","div":"50","amount":"50"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]},"00905":{"code":"00905","name":"FT台灣Smart","buys":[{"year":"2022","date":"4月25日","price":"9.6","shares":"50","fee":"1","amount":"481"},{"year":"2022","date":"5月12日","price":"9.38","shares":"100","fee":"1","amount":"939"},{"year":"2024","date":"6月6日","price":"13.2","shares":"300","fee":"5","amount":"3965"}],"divs":[{"year":"2023","date":"3月6日","div":"31","amount":"31"},{"year":"2023","date":"8月14日","div":"17","amount":"17"},{"year":"2023","date":"11月17日","div":"15","amount":"15"},{"year":"2024","date":"5月16日","div":"21","amount":"21"},{"year":"2024","date":"8月8日","div":"156","amount":"156"},{"year":"2024","date":"11月13日","div":"133","amount":"133"},{"year":"2025","date":"5月15日","div":"13","amount":"13"},{"year":"2025","date":"8月8日","div":"35","amount":"35"},{"year":"2025","date":"11月12日","div":"103","amount":"103"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"1102":{"code":"1102","name":"亞泥","buys":[{"year":"2022","date":"4月25日","price":"47.1","shares":"25","fee":"1","amount":"1178.5"}],"divs":[{"year":"2022","date":"8月26日","div":"74","amount":"74"},{"year":"2023","date":"8月17日","div":"47","amount":"47"},{"year":"2024","date":"8月16日","div":"42","amount":"42"},{"year":"2025","date":"8月15日","div":"45","amount":"45"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"1215":{"code":"1215","name":"卜蜂","buys":[{"year":"2022","date":"4月25日","price":"81.9","shares":"15","fee":"1","amount":"1229.5"},{"year":"2025","date":"10月7日","price":"0","shares":"1","fee":"0","amount":"0"}],"divs":[{"year":"2022","date":"7月29日","div":"35","amount":"35"},{"year":"2023","date":"10月5日","div":"46","amount":"46"},{"year":"2024","date":"7月19日","div":"78","amount":"78"},{"year":"2025","date":"6月20日","div":"62","amount":"62"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"1220":{"code":"1220","name":"台榮","buys":[{"year":"2022","date":"5月16日","price":"18.3","shares":"50","fee":"1","amount":"916"},{"year":"2025","date":"6月10日","price":"17.6","shares":"50","fee":"1","amount":"881"}],"divs":[{"year":"2022","date":"8月19日","div":"90","amount":"90"},{"year":"2023","date":"8月11日","div":"10","amount":"10"},{"year":"2024","date":"8月16日","div":"30","amount":"30"},{"year":"2025","date":"8月18日","div":"60","amount":"60"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"1513":{"code":"1513","name":"中興電","buys":[{"year":"2022","date":"4月25日","price":"55.6","shares":"20","fee":"1","amount":"1113"},{"year":"2022","date":"5月11日","price":"49.05","shares":"20","fee":"1","amount":"982"},{"year":"2024","date":"4月19日","price":"190","shares":"40","fee":"10","amount":"7610"}],"divs":[{"year":"2022","date":"8月12日","div":"102","amount":"102"},{"year":"2023","date":"8月10日","div":"122","amount":"122"},{"year":"2024","date":"7月24日","div":"278","amount":"278"},{"year":"2025","date":"9月24日","div":"358","amount":"358"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"1733":{"code":"1733","name":"五鼎","buys":[{"year":"2022","date":"5月17日","price":"26.1","shares":"30","fee":"1","amount":"784"}],"divs":[{"year":"2022","date":"7月13日","div":"29","amount":"29"},{"year":"2023","date":"7月13日","div":"32","amount":"32"},{"year":"2024","date":"6月14日","div":"23","amount":"23"},{"year":"2025","date":"7月8日","div":"26","amount":"26"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"1909":{"code":"1909","name":"榮成","buys":[{"year":"2022","date":"5月16日","price":"17.55","shares":"50","fee":"1","amount":"878.5"}],"divs":[{"year":"2022","date":"7月25日","div":"50","amount":"50"},{"year":"2023","date":"7月24日","div":"2","amount":"2"}],"notes":[]}
+,"2303":{"code":"2303","name":"聯電","buys":[{"year":"2022","date":"6月9日","price":"52.1","shares":"50","fee":"3","amount":"2608"},{"year":"2022","date":"8月8日","price":"41.2","shares":"100","fee":"5","amount":"4125"}],"divs":[{"year":"2022","date":"7月14日","div":"140","amount":"140"},{"year":"2023","date":"7月19日","div":"530","amount":"530"},{"year":"2024","date":"7月24日","div":"440","amount":"440"},{"year":"2025","date":"7月16日","div":"417","amount":"417"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2316":{"code":"2316","name":"楠梓電","buys":[{"year":"2024","date":"4月11日","price":"44.5","shares":"50","fee":"3","amount":"2228"},{"year":"2024","date":"6月6日","price":"46","shares":"50","fee":"3","amount":"2303"}],"divs":[{"year":"2024","date":"7月31日","div":"40","amount":"40"},{"year":"2025","date":"7月31日","div":"40","amount":"40"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2317":{"code":"2317","name":"鴻海","buys":[{"year":"2022","date":"6月13日","price":"106.5","shares":"30","fee":"4","amount":"3199"},{"year":"2022","date":"9月22日","price":"106.5","shares":"30","fee":"7","amount":"3202"}],"divs":[{"year":"2022","date":"7月28日","div":"250","amount":"250"},{"year":"2023","date":"7月28日","div":"414","amount":"414"},{"year":"2024","date":"7月31日","div":"422","amount":"422"},{"year":"2025","date":"7月31日","div":"453","amount":"453"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2330":{"code":"2330","name":"台積電","buys":[{"year":"2022","date":"6月23日","price":"491","shares":"20","fee":"13","amount":"9833"},{"year":"2022","date":"7月11日","price":"465.5","shares":"10","fee":"6","amount":"4661"},{"year":"2022","date":"9月22日","price":"463","shares":"10","fee":"6","amount":"4636"},{"year":"2022","date":"9月23日","price":"459","shares":"10","fee":"6","amount":"4596"},{"year":"2022","date":"10月11日","price":"411","shares":"10","fee":"5","amount":"4115"},{"year":"2022","date":"10月12日","price":"397.5","shares":"20","fee":"11","amount":"7961"},{"year":"2025","date":"4月7日","price":"848","shares":"10","fee":"12","amount":"8492"}],"divs":[{"year":"2022","date":"10月13日","div":"77","amount":"77"},{"year":"2023","date":"1月12日","div":"215","amount":"215"},{"year":"2023","date":"4月13日","div":"214","amount":"214"},{"year":"2023","date":"7月13日","div":"214","amount":"214"},{"year":"2023","date":"10月12日","div":"235","amount":"235"},{"year":"2024","date":"1月11日","div":"235","amount":"235"},{"year":"2024","date":"4月11日","div":"274","amount":"274"},{"year":"2024","date":"7月11日","div":"274","amount":"274"},{"year":"2024","date":"10月9日","div":"315","amount":"315"},{"year":"2025","date":"1月9日","div":"314","amount":"314"},{"year":"2025","date":"4月10日","div":"355","amount":"355"},{"year":"2025","date":"7月10日","div":"400","amount":"400"},{"year":"2025","date":"10月9日","div":"445","amount":"445"},{"year":"2026","date":"1月8日","div":"445","amount":"445"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2352":{"code":"2352","name":"佳世達","buys":[{"year":"2022","date":"4月27日","price":"31.15","shares":"32","fee":"1","amount":"997.8"},{"year":"2025","date":"10月7日","price":"38.35","shares":"26","fee":"","amount":"997.1"}],"divs":[{"year":"2022","date":"8月25日","div":"70","amount":"70"},{"year":"2023","date":"8月18日","div":"54","amount":"54"},{"year":"2024","date":"8月23日","div":"28","amount":"28"},{"year":"2025","date":"8月22日","div":"26","amount":"26"},{"year":"2026","date":"10月7日","div":"減資","amount":"47"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2377":{"code":"2377","name":"微星","buys":[{"year":"2022","date":"5月18日","price":"129.5","shares":"20","fee":"3","amount":"2593"},{"year":"2022","date":"6月13日","price":"129.5","shares":"40","fee":"7","amount":"5187"},{"year":"2022","date":"7月11日","price":"108","shares":"50","fee":"7","amount":"5407"},{"year":"2022","date":"9月23日","price":"116","shares":"10","fee":"1","amount":"1161"},{"year":"2022","date":"10月11日","price":"104.5","shares":"30","fee":"4","amount":"3139"}],"divs":[{"year":"2022","date":"9月16日","div":"1145","amount":"1145"},{"year":"2023","date":"9月22日","div":"980","amount":"980"},{"year":"2024","date":"9月20日","div":"800","amount":"800"},{"year":"2025","date":"9月18日","div":"740","amount":"740"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2395":{"code":"2395","name":"研華","buys":[{"year":"2025","date":"2月20日","price":"410","shares":"10","fee":"5","amount":"4105"}],"divs":[{"year":"2025","date":"8月8日","div":"74","amount":"74"}],"notes":[]}
+,"2408":{"code":"2408","name":"南亞科","buys":[{"year":"2025","date":"11月21日","price":"140","shares":"30","fee":"5","amount":"4205"}],"divs":[],"notes":[]}
+,"2409":{"code":"2409","name":"友達","buys":[{"year":"2022","date":"10月11日","price":"16.7","shares":"104","fee":"0","amount":"1736.8"}],
+"divs":[
+  {"year":"2022","date":"8月5日","div":"120","amount":"120"},
+  {"year":"2022","date":"10月11日","div":"減資","amount":"250"},
+  {"year":"2023","date":"8月31日","div":"73","amount":"73"},
+  {"year":"2024","date":"8月30日","div":"83","amount":"83"}
+],
+"notes":["（已整理）移除重複/疑似誤登錄項目，避免股息被重算"]}
+
+,"2476":{"code":"2476","name":"鉅祥","buys":[{"year":"2025","date":"3月7日","price":"93","shares":"200","fee":"26","amount":"18626"}],"divs":[{"year":"2025","date":"9月10日","div":"689","amount":"689"}],"notes":[]}
+,"2493":{"code":"2493","name":"揚博","buys":[{"year":"2022","date":"5月12日","price":"39.95","shares":"50","fee":"2","amount":"1999.5"},{"year":"2025","date":"10月2日","price":"0","shares":"5","fee":"0","amount":"0"}],"divs":[{"year":"2022","date":"8月5日","div":"127","amount":"127"},{"year":"2023","date":"8月7日","div":"190","amount":"190"},{"year":"2024","date":"8月2日","div":"240","amount":"240"},{"year":"2025","date":"10月2日","div":"190","amount":"190"}],"notes":[]}
+,"2545":{"code":"2545","name":"皇翔","buys":[{"year":"2022","date":"6月13日","price":"56.8","shares":"50","fee":"4","amount":"2844"},{"year":"2022","date":"8月15日","price":"46.05","shares":"20","fee":"1","amount":"922"}],"divs":[{"year":"2022","date":"7月8日","div":"305","amount":"305"},{"year":"2023","date":"7月21日","div":"312","amount":"312"},{"year":"2024","date":"8月30日","div":"151","amount":"151"},{"year":"2025","date":"7月11日","div":"305","amount":"305"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2610":{"code":"2610","name":"華航","buys":[{"year":"2022","date":"6月9日","price":"26.6","shares":"100","fee":"3","amount":"2663"}],"divs":[{"year":"2022","date":"8月9日","div":"73","amount":"73"},{"year":"2023","date":"8月11日","div":"36","amount":"36"},{"year":"2024","date":"8月21日","div":"59","amount":"59"},{"year":"2025","date":"8月18日","div":"69","amount":"69"}],"notes":[]}
+,"2883":{"code":"2883","name":"凱基金","buys":[{"year":"2024","date":"4月12日","price":"13.95","shares":"100","fee":"3","amount":"1396"},{"year":"2025","date":"11月12日","price":"0","shares":"1","fee":"0","amount":"0"}],"divs":[{"year":"2024","date":"7月31日","div":"40","amount":"40"},{"year":"2025","date":"7月30日","div":"75","amount":"75"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2884":{"code":"2884","name":"玉山金","buys":[{"year":"2022","date":"4月6日","price":"33.1","shares":"50","fee":"2","amount":"1657"},{"year":"2022","date":"4月13日","price":"35.15","shares":"39","fee":"1","amount":"1371.85"},{"year":"2022","date":"4月14日","price":"34.4","shares":"60","fee":"2","amount":"2066"},{"year":"2022","date":"4月14日","price":"33.45","shares":"41","fee":"1","amount":"1372.45"},{"year":"2022","date":"4月18日","price":"33","shares":"41","fee":"1","amount":"1354"},{"year":"2022","date":"8月23日","price":"27.7","shares":"50","fee":"1","amount":"1386"},{"year":"2022","date":"8月31日","price":"0","shares":"15","fee":"0","amount":"0"},{"year":"2022","date":"9月23日","price":"26.8","shares":"50","fee":"1","amount":"1341"},{"year":"2022","date":"10月19日","price":"22.8","shares":"100","fee":"3","amount":"2283"},{"year":"2023","date":"3月8日","price":"24.95","shares":"100","fee":"3","amount":"2498"},{"year":"2023","date":"8月30日","price":"0","shares":"20","fee":"0","amount":"0"},{"year":"2024","date":"4月16日","price":"26.5","shares":"100","fee":"3","amount":"2653"},{"year":"2024","date":"8月29日","price":"0","shares":"13","fee":"0","amount":"0"},{"year":"2025","date":"8月27日","price":"0","shares":"6","fee":"0","amount":"0"}],"divs":[{"year":"2022","date":"8月31日","div":"155","amount":"155"},{"year":"2023","date":"8月30日","div":"103","amount":"103"},{"year":"2024","date":"8月29日","div":"799","amount":"799"},{"year":"2025","date":"8月27日","div":"814","amount":"814"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2886":{"code":"2886","name":"兆豐金","buys":[{"year":"2022","date":"4月7日","price":"44","shares":"20","fee":"1","amount":"881"},{"year":"2022","date":"4月12日","price":"44.4","shares":"31","fee":"1","amount":"1377.4"},{"year":"2022","date":"4月15日","price":"43.4","shares":"48","fee":"2","amount":"2085.2"},{"year":"2022","date":"4月20日","price":"41.25","shares":"31","fee":"1","amount":"1279.75"},{"year":"2022","date":"4月20日","price":"41.2","shares":"30","fee":"1","amount":"1237"},{"year":"2022","date":"5月12日","price":"37.95","shares":"25","fee":"1","amount":"949.75"},{"year":"2022","date":"6月24日","price":"36.1","shares":"17","fee":"1","amount":"614.7"},{"year":"2022","date":"8月11日","price":"35.7","shares":"30","fee":"1","amount":"1072"},{"year":"2022","date":"9月16日","price":"0","shares":"5","fee":"0","amount":"0"},{"year":"2022","date":"10月19日","price":"29.5","shares":"100","fee":"4","amount":"2954"},{"year":"2023","date":"9月15日","price":"0","shares":"2","fee":"0","amount":"0"},{"year":"2024","date":"1月31日","price":"0","shares":"7","fee":"0","amount":"0"},{"year":"2024","date":"9月13日","price":"0","shares":"10","fee":"0","amount":"0"}],"divs":[{"year":"2022","date":"9月16日","div":"273","amount":"273"},{"year":"2023","date":"9月15日","div":"408","amount":"408"},{"year":"2024","date":"9月13日","div":"509","amount":"509"},{"year":"2025","date":"9月5日","div":"560","amount":"560"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2890":{"code":"2890","name":"永豐金","buys":[{"year":"2022","date":"4月7日","price":"19.1","shares":"73","fee":"1","amount":"1395.3"},{"year":"2022","date":"5月11日","price":"17.3","shares":"77","fee":"1","amount":"1333.1"},{"year":"2022","date":"9月14日","price":"0","shares":"1","fee":"0","amount":"0"},{"year":"2022","date":"9月23日","price":"17.3","shares":"100","fee":"2","amount":"1732"},{"year":"2023","date":"9月13日","price":"0","shares":"5","fee":"0","amount":"0"},{"year":"2024","date":"9月27日","price":"0","shares":"6","fee":"0","amount":"0"},{"year":"2025","date":"9月22日","price":"0","shares":"8","fee":"0","amount":"0"}],"divs":[{"year":"2022","date":"9月14日","div":"110","amount":"110"},{"year":"2023","date":"9月13日","div":"140","amount":"140"},{"year":"2024","date":"9月27日","div":"182","amount":"182"},{"year":"2025","date":"9月22日","div":"228","amount":"228"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"2891":{"code":"2891","name":"中信金","buys":[{"year":"2022","date":"4月8日","price":"30.35","shares":"24","fee":"1","amount":"729.4"},{"year":"2022","date":"4月13日","price":"30.4","shares":"46","fee":"1","amount":"1399.4"},{"year":"2022","date":"4月13日","price":"30.35","shares":"46","fee":"1","amount":"1397.1"},{"year":"2022","date":"4月14日","price":"29.95","shares":"45","fee":"1","amount":"1348.75"},{"year":"2022","date":"4月18日","price":"29.05","shares":"47","fee":"1","amount":"1366.35"},{"year":"2022","date":"8月18日","price":"24.6","shares":"50","fee":"1","amount":"1231"},{"year":"2022","date":"8月23日","price":"24.3","shares":"50","fee":"1","amount":"1216"},{"year":"2022","date":"10月19日","price":"19.9","shares":"100","fee":"2","amount":"1992"}],"divs":[{"year":"2022","date":"8月12日","div":"250","amount":"250"},{"year":"2023","date":"8月31日","div":"398","amount":"398"},{"year":"2024","date":"8月9日","div":"724","amount":"724"},{"year":"2025","date":"8月8日","div":"928","amount":"928"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"3005":{"code":"3005","name":"神基","buys":[{"year":"2022","date":"5月13日","price":"43.5","shares":"40","fee":"2","amount":"1742"}],"divs":[{"year":"2023","date":"4月27日","div":"141","amount":"141"},{"year":"2024","date":"4月26日","div":"189","amount":"189"},{"year":"2025","date":"7月23日","div":"229","amount":"229"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"3689":{"code":"3689","name":"湧德","buys":[{"year":"2025","date":"3月7日","price":"300","shares":"98","fee":"41","amount":"29441"},{"year":"2025","date":"11月10日","price":"102.5","shares":"50","fee":"7","amount":"5132"}],"divs":[{"year":"2025","date":"8月28日","div":"866","amount":"866"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"3706":{"code":"3706","name":"神達","buys":[{"year":"2024","date":"6月6日","price":"46.45","shares":"100","fee":"6","amount":"4651"},{"year":"2025","date":"9月24日","price":"0","shares":"10","fee":"0","amount":"0"}],"divs":[{"year":"2025","date":"9月24日","div":"90","amount":"90"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"4506":{"code":"4506","name":"崇友","buys":[{"year":"2022","date":"4月21日","price":"69.1","shares":"15","fee":"1","amount":"1037.5"}],"divs":[{"year":"2022","date":"8月12日","div":"38","amount":"38"},{"year":"2023","date":"8月11日","div":"41","amount":"41"},{"year":"2024","date":"8月9日","div":"50","amount":"50"},{"year":"2025","date":"8月12日","div":"57","amount":"57"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"5410":{"code":"5410","name":"國眾","buys":[{"year":"2022","date":"5月16日","price":"24.7","shares":"40","fee":"1","amount":"989"}],"divs":[{"year":"2022","date":"8月31日","div":"64","amount":"64"},{"year":"2023","date":"8月15日","div":"90","amount":"90"},{"year":"2024","date":"8月28日","div":"73","amount":"73"},{"year":"2025","date":"8月22日","div":"50","amount":"50"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"5533":{"code":"5533","name":"皇鼎","buys":[{"year":"2022","date":"5月17日","price":"19.65","shares":"50","fee":"1","amount":"983.5"}],"divs":[{"year":"2022","date":"7月1日","div":"40","amount":"40"},{"year":"2023","date":"7月28日","div":"50","amount":"50"},{"year":"2024","date":"8月2日","div":"50","amount":"50"},{"year":"2025","date":"7月23日","div":"40","amount":"40"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"5609":{"code":"5609","name":"中菲行","buys":[{"year":"2022","date":"6月13日","price":"105","shares":"50","fee":"7","amount":"5257"},{"year":"2022","date":"7月11日","price":"70.8","shares":"50","fee":"5","amount":"3545"},{"year":"2023","date":"7月28日","price":"0","shares":"5","fee":"0","amount":"0"}],"divs":[{"year":"2022","date":"7月8日","div":"500","amount":"500"},{"year":"2023","date":"7月28日","div":"1061","amount":"1061"},{"year":"2024","date":"6月26日","div":"620","amount":"620"},{"year":"2025","date":"6月26日","div":"536","amount":"536"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"8096":{"code":"8096","name":"擎亞","buys":[{"year":"2025","date":"11月7日","price":"54.2","shares":"50","fee":"3","amount":"2713"}],"divs":[],"notes":[]}
+,"8435":{"code":"8435","name":"鉅邁","buys":[{"year":"2022","date":"4月21日","price":"64.5","shares":"25","fee":"2","amount":"1614.5"},{"year":"","date":"6月9日","price":"62.4","shares":"46","fee":"4","amount":"2874.4"}],"divs":[{"year":"2023","date":"5月12日","div":"260","amount":"260"},{"year":"2024","date":"5月10日","div":"274","amount":"274"},{"year":"2025","date":"6月27日","div":"309","amount":"309"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}
+,"9933":{"code":"9933","name":"中鼎","buys":[{"year":"2022","date":"6月13日","price":"45.55","shares":"50","fee":"3","amount":"2280.5"},{"year":"2023","date":"10月18日","price":"39.5","shares":"50","fee":"2","amount":"1977"},{"year":"2025","date":"9月17日","price":"0","shares":"10","fee":"0","amount":"0"}],"divs":[{"year":"2022","date":"7月29日","div":"103","amount":"103"},{"year":"2023","date":"7月26日","div":"85","amount":"85"},{"year":"2024","date":"8月7日","div":"195","amount":"195"},{"year":"2025","date":"9月17日","div":"90","amount":"90"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"},{"year":"","date":"","div":"","amount":"0"}],"notes":[]}}`);
+const DEFAULT_SHARE_OVERRIDE_HINTS = JSON.parse(`{"0050":480,"2352":26}`);
+
+let industryMap = loadJSON("portfolio_industry_map_v3", {});
+let priceMap    = loadJSON("portfolio_prices_v3", {});
+let shareOverrideMap = loadJSON("portfolio_share_override_v3", {});
+let planPool = loadJSON("portfolio_plan_pool_v1", []);
+
+if(Object.keys(shareOverrideMap).length===0){
+  shareOverrideMap = {...DEFAULT_SHARE_OVERRIDE_HINTS};
+  saveJSON("portfolio_share_override_v3", shareOverrideMap);
+}
+
+function saveJSON(k, o){ localStorage.setItem(k, JSON.stringify(o)); }
+function loadJSON(k, f){ try{ const r=localStorage.getItem(k); return r?JSON.parse(r):f; }catch(e){ return f; } }
+function n(v){ return (v===null||v===undefined||Number.isNaN(v)) ? null : Number(v); }
+function fmtMoney(v){ const x=n(v); return x===null ? "--" : x.toLocaleString("zh-TW") + " TWD"; }
+function fmtNum(v, d=2){ const x=n(v); return x===null ? "--" : x.toLocaleString("zh-TW",{minimumFractionDigits:d, maximumFractionDigits:d}); }
+function fmtPct(v, d=1){ const x=n(v); return x===null ? "--" : (x*100).toFixed(d) + "%"; }
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg;
+  el.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>el.classList.remove("show"), 2200);
+}
+
+function parseLooseNumber(x){
+  const s = String(x??"").trim();
+  if(!s) return null;
+  const m = s.match(/(-?\d+(?:\.\d+)?)(?!.*-?\d+(?:\.\d+)?)/);
+  if(m){
+    const v = Number(m[1]);
+    return Number.isFinite(v) ? v : null;
+  }
+  const v = Number(s.replace(/,/g,""));
+  return Number.isFinite(v) ? v : null;
+}
+function parseLooseInt(x){
+  const v = parseLooseNumber(x);
+  return (v===null) ? null : Math.floor(v);
+}
+
+function autoIndustry(code, name){
+  const etfs = new Set(["0050","0056","00878","00896","00905"]);
+  if(etfs.has(code)) return "ETF";
+  if(/^288[0-9]$/.test(code) || ["2890","2891"].includes(code)) return "金融";
+  if(["2330","2303","2408"].includes(code)) return "半導體";
+  if(["2610","5609"].includes(code)) return "航運";
+  if(["1102","2545","5533","9933"].includes(code)) return "建材";
+  if(["1215","1220"].includes(code)) return "食品";
+  const electronics = new Set(["2409","2316","2352","2377","2395","2476","2493","3005","3689","3706","4506","5410","8096","8435","1513","1733"]);
+  if(electronics.has(code)) return "電子";
+  const nm = String(name||"");
+  if(nm.includes("金") && nm.includes("基金")) return "金融";
+  if(nm.includes("電")) return "電子";
+  return "未分類";
+}
+function getIndustry(c){
+  if(industryMap[c]) return industryMap[c];
+  const rec = DOC_DB[c];
+  const guess = rec ? autoIndustry(c, rec.name) : "未分類";
+  industryMap[c]=guess;
+  saveJSON("portfolio_industry_map_v3", industryMap);
+  return guess;
+}
+function setIndustry(c,i){ industryMap[c]=i; saveJSON("portfolio_industry_map_v3", industryMap); renderIndustryChips(); renderPlanTable(); renderHoldingsQuickTable(); }
+
+function getShareOverride(code){ return (shareOverrideMap[code]!==undefined) ? Number(shareOverrideMap[code]) : null; }
+function setShareOverride(code,val){
+  if(val===null || val===undefined || val==="" ){ delete shareOverrideMap[code]; }else{ shareOverrideMap[code]=Number(val); }
+  saveJSON("portfolio_share_override_v3", shareOverrideMap);
+}
+
+function getPrice(c){ return (priceMap[c]!==undefined) ? n(priceMap[c]) : null; }
+function setPrice(c,p){ if(p===null||p===undefined||p==="") delete priceMap[c]; else priceMap[c]=Number(p); saveJSON("portfolio_prices_v3", priceMap); }
+
+function toFloat(x){ const v = String(x??"").replace(/,/g,"").trim(); if(!v) return null; const num = Number(v); return Number.isFinite(num) ? num : null; }
+function toInt(x){ const v = String(x??"").replace(/,/g,"").trim(); if(!v) return null; const num = Math.floor(Number(v)); return Number.isFinite(num) ? num : null; }
+function isCorpActionBuy(b){ const txt = [b.fee,b.amount,b.date,b.price].map(x=>String(x??"")).join(" "); return txt.includes("*") || txt.includes("分割") || txt.includes("一拆") || txt.includes("減資"); }
+
+function computeOneHolding(code){
+  const rec = DOC_DB[code];
+  if(!rec) return null;
+
+  let cost_total=0, paid=0, bonus=0, overrideHint=null;
+  let total_buy=0;
+  for(const b of rec.buys){
+    const price = toFloat(b.price);
+    const shares = toInt(b.shares) || 0;
+    const isCorp = isCorpActionBuy(b);
+    let amt = toFloat(b.amount);
+    if(amt===null) amt = parseLooseNumber(b.amount);
+    let fee = toFloat(b.fee);
+    if(fee===null) fee = parseLooseNumber(b.fee);
+    if(price && price>0){
+      paid += shares;
+      total_buy += price*shares;
+      if(amt!==null && amt>0){ cost_total += amt; }else{ cost_total += (price*shares) + (fee||0); }
+    }else{
+      if(isCorp){ if(shares) overrideHint = shares; }else{ bonus += shares; }
+    }
+  }
+
+  let div_total=0, cash_return=0;
+  for(const d of rec.divs){
+    const divtxt = String(d.div??"");
+    let amt = toFloat(d.amount);
+    if(amt===null) amt = parseLooseNumber(d.amount);
+    if(divtxt.includes("減資")){ if(amt) cash_return += amt; continue; }
+    if(amt) div_total += amt;
+  }
+
+  const userOv = getShareOverride(code);
+  const shares_total = (userOv!==null) ? userOv : (overrideHint!==null ? overrideHint : (paid+bonus));
+  const avg_cost = shares_total ? (cost_total/shares_total) : null;
+  const avg_buy_price = shares_total ? (total_buy/shares_total) : null;
+  const break_even_after_div = shares_total ? ((cost_total - div_total - cash_return)/shares_total) : null;
+  return { code, name: rec.name, shares_total, shares_paid: paid, shares_bonus: bonus, cost_total, avg_cost, avg_buy_price, div_total, cash_return, break_even_after_div };
+}
+function buildHoldings(){ return Object.keys(DOC_DB).sort((a,b)=>a.localeCompare(b)).map(code=>computeOneHolding(code)).filter(Boolean); }
+
+function calcTotals(holdings){
+  const totalCost = holdings.reduce((s,h)=> s + ((h.cost_total||0) - (h.cash_return||0)), 0);
+  const totalDiv  = holdings.reduce((s,h)=> s + (h.div_total||0), 0);
+  let totalAssets=0, pricedCount=0;
+  for(const h of holdings){
+    const p = getPrice(h.code);
+    if(p!==null){ totalAssets += p*(h.shares_total||0); pricedCount++; }
+  }
+  const roi = (pricedCount>0 && totalCost>0) ? ((totalAssets-totalCost+totalDiv)/totalCost) : null;
+  return { totalCost, totalDiv, totalAssets: pricedCount>0?totalAssets:null, roi };
+}
+function renderKPI(holdings){
+  const t = calcTotals(holdings);
+  document.getElementById("kpi_cost").innerText = fmtMoney(t.totalCost);
+  document.getElementById("kpi_div").innerText  = fmtMoney(t.totalDiv);
+  const aEl=document.getElementById("kpi_assets");
+  const rEl=document.getElementById("kpi_roi");
+  if(t.totalAssets===null){
+    aEl.innerText="--"; rEl.innerText="--";
+    rEl.className="value mono";
+  }else{
+    aEl.innerText=fmtMoney(t.totalAssets);
+    rEl.innerText=fmtPct(t.roi,1);
+    rEl.className="value mono "+(t.roi>=0?"good":"bad");
+  }
+}
+function renderIndustryChips(){
+  const holdings=buildHoldings();
+  const counts={};
+  holdings.forEach(h=>{
+    const i = getIndustry(h.code);
+    counts[i]=(counts[i]||0)+1;
+  });
+  const w=document.getElementById("industryChips");
+  w.innerHTML="";
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).forEach(([ind,c])=>{
+    const el=document.createElement("div");
+    el.className="chip";
+    el.innerHTML=`<b>${ind}</b> · ${c} 檔`;
+    w.appendChild(el);
+  });
+}
+
+function gradeAndAdvice(h){
+  const be=n(h.break_even_after_div), avg=n(h.avg_buy_price);
+  if(be===null||avg===null) return {grade:"—", cls:"", advice:"先補資料：價/股數/成本"};
+  const c=(avg-be)/avg;
+  if(c>=0.25) return {grade:"優", cls:"good", advice:"領息緩衝厚：繼續抱，逢回再慢慢加"};
+  if(c>=0.12) return {grade:"良", cls:"good", advice:"穩穩領息：不用急，守住節奏"};
+  if(c>=0.03) return {grade:"中", cls:"warn", advice:"先觀察：不要衝動加碼，等站回關鍵價"};
+  return {grade:"留意", cls:"bad", advice:"風險偏高：反彈先減一點，保住本金"};
+}
+function sellPlan(roi){
+  if(roi===null) return "先更新現價";
+  if(roi>=1.20) return "很強：先賣 1/3 收成果";
+  if(roi>=0.80) return "偏強：賣 1/4，留底倉";
+  if(roi>=0.40) return "不錯：設停利，回吐就收";
+  if(roi>=0.10) return "小賺：先抱著，別手癢";
+  return "偏弱：先控風險，等反彈再談";
+}
+
+function renderHoldingsTable(){
+  const holdings=buildHoldings();
+  const tb=document.querySelector("#holdingsTable tbody");
+  tb.innerHTML="";
+  holdings.forEach(h=>{
+    const ga=gradeAndAdvice(h);
+    const tr=document.createElement("tr");
+    const indSel = ["未分類","ETF","半導體","金融","電子","傳產","航運","建材","食品"]
+      .map(x=>`<option value="${x}" ${x===getIndustry(h.code)?"selected":""}>${x}</option>`).join("");
+
+    tr.innerHTML=`
+      <td class="text-left">
+        <div style="display:flex; gap:8px; align-items:center; justify-content:space-between">
+          <div><b class="mono">${h.code}</b><br><small>${h.name}</small></div>
+          <button class="mini-ghost" data-toggle-detail="${h.code}">明細</button>
+        </div>
+      </td>
+      <td><select data-ind="${h.code}">${indSel}</select></td>
+      <td class="mono">${h.shares_total}</td>
+      <td class="mono">${h.shares_paid}</td>
+      <td class="mono">${h.shares_bonus}</td>
+      <td class="mono">${fmtNum((h.cost_total||0)-(h.cash_return||0),0)}</td>
+      <td class="mono">${fmtNum(h.avg_cost,2)}</td>
+      <td class="mono good">${fmtNum(h.div_total,0)}</td>
+      <td class="mono" style="color:var(--accent-primary)">${fmtNum(h.break_even_after_div,2)}</td>
+      <td class="${ga.cls}">${ga.grade}</td>
+      <td class="text-left advice-cell"><small>${ga.advice}</small></td>
+    `;
+    tb.appendChild(tr);
+
+    // 內嵌明細列（加入一周股價）
+    const dtr=document.createElement("tr");
+    dtr.dataset.detailRow = h.code;
+    dtr.style.display="none";
+    dtr.innerHTML=`
+      <td colspan="11" style="padding:0 8px 14px; background:transparent; border-bottom:1px solid #F3F4F6;">
+        <div class="inline-details" id="inline_${h.code}">
+          <div class="panel-header" style="margin:0 0 10px">
+            <h2 style="font-size:14px;margin:0">🧾 ${h.code} ${h.name}｜明細資料</h2>
+            <div class="control-group">
+              <div class="subtabs">
+                <div class="subtab active" data-inline-sub="buy" data-code="${h.code}">購買明細</div>
+                <div class="subtab" data-inline-sub="div" data-code="${h.code}">領股息明細</div>
+                <div class="subtab" data-inline-sub="week" data-code="${h.code}">一周股價</div>
+              </div>
+              <button class="ghost" data-close-detail="${h.code}">收起</button>
+            </div>
+          </div>
+
+          <div id="inline_buy_${h.code}">
+            <div class="table-container">
+              <table>
+                <thead><tr><th>日期</th><th>買進價</th><th>股數</th><th>手續費</th><th>成本小計</th><th class="text-left">備註</th></tr></thead>
+                <tbody id="inline_buy_tbody_${h.code}"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="inline_div_${h.code}" style="display:none">
+            <div class="table-container">
+              <table>
+                <thead><tr><th>日期</th><th>股息/事件</th><th>入帳金額</th><th class="text-left">備註</th></tr></thead>
+                <tbody id="inline_div_tbody_${h.code}"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="inline_week_${h.code}" style="display:none">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>日期</th>
+                    <th>開盤價</th>
+                    <th>收盤價</th>
+                    <th>單日走勢</th>
+                  </tr>
+                </thead>
+                <tbody id="inline_week_tbody_${h.code}">
+                  <tr><td colspan="4" style="padding: 16px;"><button class="mini-ghost" onclick="loadWeeklyPrices('${h.code}')">點此載入近一周股價 (即時爬取)</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </td>
+    `;
+    tb.appendChild(dtr);
+  });
+
+  tb.querySelectorAll("select").forEach(s=>s.addEventListener("change", e=>{
+    setIndustry(e.target.dataset.ind, e.target.value);
+  }));
+  tb.querySelectorAll("button[data-toggle-detail]").forEach(btn=>btn.addEventListener("click", ()=>{
+    const code=btn.dataset.toggleDetail;
+    const row = tb.querySelector(`tr[data-detail-row="${code}"]`);
+    if(!row) return;
+    const willOpen = row.style.display==="none";
+    row.style.display = willOpen ? "table-row" : "none";
+    if(willOpen){
+      renderInlineDetails(code);
+      wireInlineSubtabs(code);
+    }
+  }));
+  tb.querySelectorAll("button[data-close-detail]").forEach(btn=>btn.addEventListener("click", ()=>{
+    const code=btn.dataset.closeDetail;
+    const row = tb.querySelector(`tr[data-detail-row="${code}"]`);
+    if(row) row.style.display="none";
+  }));
+  renderKPI(holdings);
+  renderHoldingsQuickTable();
+}
+
+function renderPLTable(){
+  const holdings=buildHoldings();
+  const tb=document.querySelector("#plTable tbody");
+  tb.innerHTML="";
+  holdings.forEach(h=>{
+    const p=getPrice(h.code);
+    const netCost = (h.cost_total||0) - (h.cash_return||0);
+    const pl=(p!==null) ? (p*(h.shares_total||0) - netCost + (h.div_total||0)) : null;
+    const roi=(p!==null && netCost>0) ? (pl/netCost) : null;
+
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td class="mono">${h.code}</td>
+      <td class="text-left">${h.name}</td>
+      <td><input class="price-in" data-code="${h.code}" type="number" step="0.01" value="${p??""}" style="width:90px; text-align:center"></td>
+      <td class="mono">${h.shares_total}</td>
+      <td class="mono">${fmtNum(h.break_even_after_div,2)}</td>
+      <td class="mono ${pl!==null && pl>=0 ? "good":"bad"}">${fmtNum(pl,0)}</td>
+      <td class="mono ${roi!==null && roi>=0 ? "good":"bad"}">${fmtPct(roi,1)}</td>
+      <td class="text-left"><small style="font-weight:800">${sellPlan(roi)}</small></td>
+    `;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll(".price-in").forEach(i=>i.addEventListener("input", e=>{
+    setPrice(e.target.dataset.code, e.target.value);
+    renderPLTable();
+    renderKPI(buildHoldings());
+    renderHoldingsQuickTable();
+  }));
+}
+
+function ymdText(year, md){
+  const y = String(year||"").trim();
+  const d = String(md||"").trim();
+  return (y && d) ? `${y} ${d}` : (d||y||"--");
+}
+function renderBuyDetailsInto(code, tbodyEl){
+  const rec = DOC_DB[code]; if(!rec) return;
+  tbodyEl.innerHTML="";
+  rec.buys.forEach(b=>{
+    const price = toFloat(b.price);
+    const shares = toInt(b.shares);
+    let amt = toFloat(b.amount);
+    if(amt===null) amt = parseLooseNumber(b.amount);
+    const isCorp = isCorpActionBuy(b);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td class="mono">${ymdText(b.year,b.date)}</td>
+      <td class="mono">${price===null? "--" : fmtNum(price,2)}</td>
+      <td class="mono">${shares??"--"}</td>
+      <td class="mono">${String(b.fee||"--")}</td>
+      <td class="mono">${amt===null? (String(b.amount||"--")) : fmtNum(amt,2)}</td>
+      <td class="text-left"><small>${isCorp ? "公司動作/特殊事件" : (price===0 ? "配股/增股" : "")}</small></td>
+    `;
+    tbodyEl.appendChild(tr);
+  });
+}
+function renderDivDetailsInto(code, tbodyEl){
+  const rec = DOC_DB[code];
+  if(!rec) return;
+  tbodyEl.innerHTML="";
+  rec.divs.forEach(d=>{
+    let amt=toFloat(d.amount);
+    if(amt===null) amt = parseLooseNumber(d.amount);
+    const isEvent = String(d.div||"").includes("減資");
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td class="mono">${ymdText(d.year,d.date)}</td>
+      <td class="mono ${isEvent?"warn":"good"}">${String(d.div||"--")}</td>
+      <td class="mono ${isEvent?"warn":"good"}">${amt===null? (String(d.amount||"--")) : fmtNum(amt,0)}</td>
+      <td class="text-left"><small>${isEvent?"減資返還（已沖減成本）":"股息入帳"}</small></td>
+    `;
+    tbodyEl.appendChild(tr);
+  });
+}
+function renderInlineDetails(code){
+  const buyTb = document.getElementById(`inline_buy_tbody_${code}`);
+  const divTb = document.getElementById(`inline_div_tbody_${code}`);
+  if(!buyTb || !divTb) return;
+  renderBuyDetailsInto(code, buyTb);
+  renderDivDetailsInto(code, divTb);
+}
+function wireInlineSubtabs(code){
+  const wrap = document.getElementById(`inline_${code}`);
+  if(!wrap || wrap.dataset.wired==="1") return;
+  wrap.dataset.wired="1";
+  wrap.querySelectorAll("[data-inline-sub]").forEach(btn=>btn.addEventListener("click", ()=>{
+    const sub=btn.dataset.inlineSub;
+    wrap.querySelectorAll("[data-inline-sub]").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`inline_buy_${code}`).style.display = (sub==="buy") ? "block" : "none";
+    document.getElementById(`inline_div_${code}`).style.display = (sub==="div") ? "block" : "none";
+    document.getElementById(`inline_week_${code}`).style.display = (sub==="week") ? "block" : "none";
+  }));
+}
+
+/* =========================
+   ✅ 一周股價：FinMind 開放 API
+   ========================= */
+window.loadWeeklyPrices = async function(code) {
+    const tbody = document.getElementById(`inline_week_tbody_${code}`);
+    if(!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="4" class="mono"><small>連線中，請稍候...</small></td></tr>';
+    
+    try {
+        const d = new Date();
+        d.setDate(d.getDate() - 14);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const startDate = `${y}-${m}-${day}`;
+
+        const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code}&start_date=${startDate}`;
+        const res = await fetch(url).then(r => r.json());
+
+        if(res.status !== 200 || !res.data || res.data.length === 0) {
+            throw new Error("查無歷史資料");
+        }
+
+        const recentData = res.data.slice(-7).reverse();
+        tbody.innerHTML = "";
+        recentData.forEach(row => {
+            const diff = row.close - row.open;
+            const cls = diff > 0 ? 'good' : (diff < 0 ? 'bad' : '');
+            const arrow = diff > 0 ? '▲' : (diff < 0 ? '▼' : '−');
+            const shortDate = row.date.substring(5).replace('-', '/');
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="mono">${shortDate}</td>
+                <td class="mono">${row.open.toFixed(2)}</td>
+                <td class="mono ${cls}" style="font-weight:800">${row.close.toFixed(2)}</td>
+                <td class="mono ${cls}">${arrow} ${Math.abs(diff).toFixed(2)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    } catch(e) {
+        console.error(e);
+        tbody.innerHTML = `<tr><td colspan="4" class="bad"><small>無法取得資料 (${e.message})，請稍後再試</small></td></tr>`;
+    }
+};
+
+/* =========================
+   ✅ 全球行情：多重跨域與官方 API 組合 (徹底解決阻擋)
+   ========================= */
+async function fetchWithProxyFallback(url) {
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+  ];
+  for (let proxy of proxies) {
+    try {
+      const r = await fetch(proxy, {cache:"no-store"});
+      if (r.ok) return await r.json();
+    } catch(e) { console.warn(`Proxy failed: ${proxy}`); }
+  }
+  throw new Error("Proxy皆無法連線");
+}
+
+async function fetchJSONWithFallback(url){
+  try{
+    const r = await fetch(url, {cache:"no-store"});
+    if(r.ok) return await r.json();
+  }catch(e){}
+  return await fetchWithProxyFallback(url);
+}
+
+// 透過 Yahoo Finance V8 API 抓取指定標的最新收盤價
+async function fetchYahooPrice(symbol) {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=1d`;
+    try {
+        const res = await fetchJSONWithFallback(url);
+        if (res && res.chart && res.chart.result && res.chart.result.length > 0) {
+            const quote = res.chart.result[0].indicators.quote[0];
+            const closeArray = quote.close;
+            // 找尋陣列中最後一個非 null 的收盤價
+            for (let i = closeArray.length - 1; i >= 0; i--) {
+                if (closeArray[i] !== null) return closeArray[i];
+            }
+            // 若皆為空，退而求其次抓 meta 裡的市場價
+            if(res.chart.result[0].meta && res.chart.result[0].meta.regularMarketPrice) {
+                return res.chart.result[0].meta.regularMarketPrice;
+            }
+        }
+    } catch (e) { console.warn("Yahoo API failed for", symbol); }
+    return null;
+}
+
+function toExCh(code){ return `tse_${code}.tw`; }
+async function fetchTWQuotes(codes){
+  const batchSize = 30;
+  const out = {};
+  for(let i=0;i<codes.length;i+=batchSize){
+    const batch = codes.slice(i,i+batchSize);
+    const ex_ch = batch.map(c=>toExCh(c)).join("|");
+    const url = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(ex_ch)}&json=1&delay=0&_=${Date.now()}`;
+    let json;
+    try{
+      json = await fetchJSONWithFallback(url);
+    }catch(err){
+      toast("抓取台股即時現價失敗（可能網路/來源限制）");
+      continue;
+    }
+    const arr = json?.msgArray || [];
+    for(const q of arr){
+      const code = q?.c;
+      const z = q?.z;
+      const y = q?.y;
+      const px = (z && z!=="-" && z!=="") ? Number(z) : ((y && y!=="-") ? Number(y) : null);
+      if(code && px && Number.isFinite(px)) out[code]=px;
+    }
+  }
+  return out;
+}
+async function updateTWPrices(){
+  const holdings=buildHoldings();
+  const codes = holdings.map(h=>h.code);
+  toast("更新台股即時現價中…");
+  const quotes = await fetchTWQuotes(codes);
+  const got = Object.keys(quotes).length;
+  for(const [c,p] of Object.entries(quotes)) setPrice(c,p);
+  renderPLTable();
+  renderKPI(buildHoldings());
+  toast(got>0 ? `已更新 ${got} 檔現價` : "沒有抓到新報價（可稍後再試）");
+}
+
+async function updateMarkets(){
+  toast("更新全球行情中… (約需數秒)");
+  try{
+    // 1. USD/TWD (ExchangeRate-API: 超級穩定公開匯率)
+    let usdtwd = null;
+    try {
+        const fx = await fetch("https://open.er-api.com/v6/latest/USD").then(r => r.json());
+        usdtwd = fx?.rates?.TWD;
+    } catch(e) {}
+
+    // 2. BTC/USD (Binance API: 全球最大交易所直接抓取，免跨域)
+    let btc = null;
+    try {
+        const btcRes = await fetch("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT").then(r => r.json());
+        btc = Number(btcRes?.price);
+    } catch(e) {}
+
+    // 3. 黃金/白金/標普/那斯達克/台股加權 (Yahoo Finance V8)
+    const [xau, xpt, spx, ndx, twse] = await Promise.all([
+        fetchYahooPrice("GC=F"),   // 黃金期貨
+        fetchYahooPrice("PL=F"),   // 白金期貨
+        fetchYahooPrice("^GSPC"),  // S&P 500
+        fetchYahooPrice("^NDX"),   // NASDAQ 100
+        fetchYahooPrice("^TWII")   // 台股加權指數
+    ]);
+
+    if (usdtwd) document.getElementById("m_usdtwd").innerText = fmtNum(usdtwd, 2);
+    if (btc) document.getElementById("m_btc").innerText = fmtNum(btc, 0) + " USD";
+    if (xau) document.getElementById("m_gold").innerText = fmtNum(xau, 2) + " USD";
+    if (xpt) document.getElementById("m_platinum").innerText = fmtNum(xpt, 2) + " USD";
+    if (spx) document.getElementById("m_spx").innerText = fmtNum(spx, 2);
+    if (ndx) document.getElementById("m_nasdaq").innerText = fmtNum(ndx, 2);
+    if (twse) document.getElementById("m_twse").innerText = fmtNum(twse, 2);
+
+    toast("全球行情已更新完成");
+  }catch(err){
+    console.error(err);
+    toast("全球行情更新失敗（請檢查網路狀態）");
+  }
+}
+
+function normStatus(s){
+  if(s==="watch"||s==="hold"||s==="exit") return s;
+  return "watch";
+}
+function statusLabel(s){
+  if(s==="watch") return "觀察中";
+  if(s==="hold") return "持有中";
+  return "已退場";
+}
+function statusChip(s){
+  if(s==="hold") return `<span class="tag" style="border-color:#BBF7D0">✅ 持有中</span>`;
+  if(s==="exit") return `<span class="tag" style="border-color:#FED7AA">🚪 已退場</span>`;
+  return `<span class="tag" style="border-color:#DBEAFE">👀 觀察中</span>`;
+}
+function savePlanPool(){ saveJSON("portfolio_plan_pool_v1", planPool); }
+
+function upsertPlan(item){
+  const code = String(item.code||"").trim();
+  if(!code) return false;
+  const idx = planPool.findIndex(x=>String(x.code)===code);
+  if(idx>=0) planPool[idx] = {...planPool[idx], ...item};
+  else planPool.unshift(item);
+  savePlanPool();
+  return true;
+}
+function deletePlan(code){
+  planPool = planPool.filter(x=>String(x.code)!==String(code));
+  savePlanPool();
+}
+
+function renderPlanTable(filterQ=null, filterStatus="all"){
+  const tb=document.querySelector("#planTable tbody");
+  if(!tb) return;
+  tb.innerHTML="";
+
+  const q = String(filterQ||"").trim().toLowerCase();
+  const out = planPool.filter(it=>{
+    const okStatus = (filterStatus==="all") ? true : (normStatus(it.status)===filterStatus);
+    if(!okStatus) return false;
+    if(!q) return true;
+    const hay = `${it.code||""} ${it.name||""} ${it.industry||""} ${it.note||""}`.toLowerCase();
+    return hay.includes(q);
+  });
+  out.forEach(it=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td class="text-left"><b class="mono">${it.code||"--"}</b><br><small>${it.name||"--"}</small></td>
+      <td><span class="chip">${it.industry||"未分類"}</span></td>
+      <td>${statusChip(normStatus(it.status))}</td>
+      <td class="mono">${it.entry||"--"}</td>
+      <td class="mono">${it.exit||"--"}</td>
+      <td class="text-left"><small style="font-weight:800">${it.note||""}</small></td>
+      <td>
+        <button class="ghost" data-edit="${it.code}">編輯</button>
+        <button class="danger" data-del="${it.code}">刪除</button>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("button[data-edit]").forEach(b=>b.addEventListener("click", ()=>{
+    const code=b.dataset.edit;
+    const it=planPool.find(x=>String(x.code)===String(code));
+    if(!it) return;
+    document.getElementById("planCode").value = it.code||"";
+    document.getElementById("planName").value = it.name||"";
+    document.getElementById("planIndustry").value = it.industry||"未分類";
+    document.getElementById("planStatus").value = normStatus(it.status);
+    document.getElementById("planEntry").value = it.entry||"";
+    document.getElementById("planExit").value = it.exit||"";
+    document.getElementById("planNote").value = it.note||"";
+    toast("已載入：可直接修改後再儲存");
+  }));
+  tb.querySelectorAll("button[data-del]").forEach(b=>b.addEventListener("click", ()=>{
+    const code=b.dataset.del;
+    if(!confirm(`確定刪除 ${code} 的計畫？`)) return;
+    deletePlan(code);
+    renderPlanTable(document.getElementById("planSearch").value, document.getElementById("planFilterStatus").value);
+    toast("已刪除");
+  }));
+}
+
+function importHoldingsToPlan(){
+  const holdings=buildHoldings();
+  let cnt=0;
+  holdings.forEach(h=>{
+    const code=h.code;
+    const exist=planPool.find(x=>String(x.code)===String(code));
+    if(exist) return;
+    planPool.unshift({
+      code, name: h.name, industry: getIndustry(code), status: "hold",
+      entry: "", exit: "", note: "由持股匯入：可補進出場與策略"
+    });
+    cnt++;
+  });
+  savePlanPool();
+  renderPlanTable();
+  toast(cnt>0 ? `已匯入 ${cnt} 檔` : "都已在計畫池了");
+}
+
+function fillPlanFromHoldings(){
+  const code = String(document.getElementById("planCode").value||"").trim();
+  if(!code){ toast("先輸入股號"); return; }
+  const rec = DOC_DB[code];
+  if(!rec){ toast("持股庫沒有這個股號（你仍可自行新增）"); return; }
+  document.getElementById("planName").value = rec.name||"";
+  document.getElementById("planIndustry").value = getIndustry(code);
+  toast("已從持股帶入公司名/產業");
+}
+
+function renderHoldingsQuickTable(){
+  const tb = document.querySelector("#holdingsQuickTable tbody");
+  if(!tb) return;
+  tb.innerHTML="";
+
+  const ind = document.getElementById("hqIndustry")?.value || "all";
+  const grd = document.getElementById("hqGrade")?.value || "all";
+  const q   = String(document.getElementById("hqQ")?.value||"").trim().toLowerCase();
+  const holdings = buildHoldings();
+  const out = holdings.filter(h=>{
+    const i = getIndustry(h.code);
+    const ga = gradeAndAdvice(h);
+    if(ind!=="all" && i!==ind) return false;
+    if(grd!=="all" && ga.grade!==grd) return false;
+    if(q){
+      const hay = `${h.code} ${h.name} ${i} ${ga.grade} ${ga.advice}`.toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  out.forEach(h=>{
+    const ga = gradeAndAdvice(h);
+    const netCost = (h.cost_total||0) - (h.cash_return||0);
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td class="text-left"><b class="mono">${h.code}</b><br><small>${h.name}</small></td>
+      <td><span class="chip">${getIndustry(h.code)}</span></td>
+      <td class="${ga.cls}">${ga.grade}</td>
+      <td class="mono">${h.shares_total}</td>
+      <td class="mono">${fmtNum(netCost,0)}</td>
+      <td class="mono good">${fmtNum(h.div_total,0)}</td>
+      <td class="mono" style="color:var(--accent-primary)">${fmtNum(h.break_even_after_div,2)}</td>
+      <td class="text-left"><small style="font-weight:800">${ga.advice}</small></td>
+    `;
+    tb.appendChild(tr);
+  });
+  if(out.length===0){
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td colspan="8" style="padding:14px; color:var(--text-dim)">沒有符合條件的持股</td>`;
+    tb.appendChild(tr);
+  }
+}
+
+function init(){
+  document.querySelectorAll(".nav-tab").forEach(tab=>tab.addEventListener("click", ()=>{
+    document.querySelectorAll(".nav-tab, .content-page").forEach(el=>el.classList.remove("active"));
+    tab.classList.add("active");
+    document.getElementById(tab.dataset.tab).classList.add("active");
+    renderKPI(buildHoldings());
+    if(tab.dataset.tab==="page5"){
+      renderPlanTable(document.getElementById("planSearch").value, document.getElementById("planFilterStatus").value);
+      renderHoldingsQuickTable();
+    }
+  }));
+  document.getElementById("btnResetPrices").addEventListener("click", ()=>{
+    priceMap={}; saveJSON("portfolio_prices_v3", priceMap);
+    renderPLTable(); renderKPI(buildHoldings()); renderHoldingsQuickTable();
+    toast("現價已重置");
+  });
+  document.getElementById("btnCopyFromP3").addEventListener("click", ()=>{
+    renderKPI(buildHoldings());
+    toast("已更新概覽 KPI");
+  });
+  document.getElementById("btnMarketDemo").addEventListener("click", ()=>{
+    document.getElementById("m_gold").innerText="2,150.4 USD";
+    document.getElementById("m_platinum").innerText="920.1 USD";
+    document.getElementById("m_btc").innerText="43,200 USD";
+    document.getElementById("m_usdtwd").innerText="31.52";
+    document.getElementById("m_spx").innerText="6,939.03";
+    document.getElementById("m_nasdaq").innerText="25,552.39";
+    document.getElementById("m_twse").innerText="20,123.45";
+    toast("示範數字已載入");
+  });
+  document.getElementById("btnUpdateTWPrices").addEventListener("click", updateTWPrices);
+  document.getElementById("btnUpdateMarkets").addEventListener("click", updateMarkets);
+
+  document.getElementById("btnRebuild").addEventListener("click", ()=>{
+    renderIndustryChips();
+    renderHoldingsTable();
+    renderPLTable();
+    renderPlanTable();
+    renderHoldingsQuickTable();
+    toast("已重整（docx + 本機設定）");
+  });
+  document.getElementById("btnResetAll").addEventListener("click", ()=>{
+    if(!confirm("確定要清空本機設定？（產業分類/現價/股數覆寫/計畫池都會清空）")) return;
+    localStorage.removeItem("portfolio_industry_map_v3");
+    localStorage.removeItem("portfolio_prices_v3");
+    localStorage.removeItem("portfolio_share_override_v3");
+    localStorage.removeItem("portfolio_plan_pool_v1");
+    industryMap={}; priceMap={}; planPool=[];
+    shareOverrideMap={...DEFAULT_SHARE_OVERRIDE_HINTS};
+    saveJSON("portfolio_share_override_v3", shareOverrideMap);
+    renderIndustryChips(); renderHoldingsTable(); renderPLTable(); renderPlanTable(); renderHoldingsQuickTable();
+    toast("本機設定已清空（保留 0050/2352 預設覆寫）");
+  });
+  document.getElementById("btnSetShareOverride").addEventListener("click", ()=>{
+    const c=document.getElementById("shareOverrideCode").value;
+    const v=document.getElementById("shareOverrideVal").value;
+    if(v==="" || Number(v)<=0){ toast("請輸入有效股數"); return; }
+    setShareOverride(c, Number(v));
+    renderHoldingsTable(); renderPLTable(); renderHoldingsQuickTable();
+    toast(`已覆寫 ${c} 股數 = ${v}`);
+  });
+  document.getElementById("btnClearShareOverride").addEventListener("click", ()=>{
+    const c=document.getElementById("shareOverrideCode").value;
+    setShareOverride(c, null);
+    renderHoldingsTable(); renderPLTable(); renderHoldingsQuickTable();
+    toast(`已取消 ${c} 覆寫`);
+  });
+
+  document.getElementById("btnPlanImportHoldings").addEventListener("click", importHoldingsToPlan);
+  document.getElementById("btnPlanClear").addEventListener("click", ()=>{
+    if(!confirm("確定要清空計畫池？")) return;
+    planPool=[]; savePlanPool(); renderPlanTable(); toast("已清空計畫池");
+  });
+  document.getElementById("btnPlanSearch").addEventListener("click", ()=>{
+    renderPlanTable(document.getElementById("planSearch").value, document.getElementById("planFilterStatus").value);
+  });
+  document.getElementById("btnPlanReset").addEventListener("click", ()=>{
+    document.getElementById("planSearch").value=""; document.getElementById("planFilterStatus").value="all"; renderPlanTable();
+  });
+  document.getElementById("btnPlanSave").addEventListener("click", ()=>{
+    const code = String(document.getElementById("planCode").value||"").trim();
+    if(!code){ toast("股號必填"); return; }
+    const item = {
+      code, name: String(document.getElementById("planName").value||"").trim(),
+      industry: String(document.getElementById("planIndustry").value||"未分類").trim(),
+      status: normStatus(document.getElementById("planStatus").value),
+      entry: document.getElementById("planEntry").value || "", exit: document.getElementById("planExit").value || "",
+      note: String(document.getElementById("planNote").value||"").trim()
+    };
+    if(!item.name && DOC_DB[code]) item.name = DOC_DB[code].name || "";
+    if(item.industry==="未分類" && DOC_DB[code]) item.industry = getIndustry(code);
+    upsertPlan(item);
+    renderPlanTable(document.getElementById("planSearch").value, document.getElementById("planFilterStatus").value);
+    toast("已儲存到計畫池");
+  });
+  document.getElementById("btnPlanFillFromHoldings").addEventListener("click", fillPlanFromHoldings);
+
+  document.getElementById("btnHQ").addEventListener("click", renderHoldingsQuickTable);
+  document.getElementById("btnHQReset").addEventListener("click", ()=>{
+    document.getElementById("hqIndustry").value="all"; document.getElementById("hqGrade").value="all"; document.getElementById("hqQ").value="";
+    renderHoldingsQuickTable();
+  });
+  document.getElementById("hqIndustry").addEventListener("change", renderHoldingsQuickTable);
+  document.getElementById("hqGrade").addEventListener("change", renderHoldingsQuickTable);
+
+  const codes = Object.keys(DOC_DB).sort((a,b)=>a.localeCompare(b));
+  const sel2=document.getElementById("shareOverrideCode");
+  sel2.innerHTML="";
+  codes.forEach(c=>{
+    const nm = DOC_DB[c].name || "";
+    const opt2=document.createElement("option");
+    opt2.value=c; opt2.textContent=`${c} ${nm}`;
+    sel2.appendChild(opt2);
+  });
+  sel2.value = codes.includes("0050") ? "0050" : codes[0];
+
+  renderIndustryChips(); renderHoldingsTable(); renderPLTable(); renderKPI(buildHoldings()); renderPlanTable(); renderHoldingsQuickTable();
+  document.getElementById("shareOverrideVal").value = getShareOverride(document.getElementById("shareOverrideCode").value) ?? "";
+}
+init();
+</script>
+</body>
+</html>
